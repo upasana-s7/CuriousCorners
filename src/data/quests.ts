@@ -11,8 +11,12 @@ export type Quest = {
   duration: string;
   featured?: boolean;
   destinationId?: string;
-  instructions: string[
+  instructions: string[];
+  kind?: 'main' | 'side' | 'scavenger' | 'weekly';
+  expiresOn?: string;
+};
 
+export const sampleQuests: Quest[] = [
   { id: 'side-sketch-a-corner', title: 'Sketch a tiny city corner', location: 'Any safe public spot · Bengaluru', description: 'Capture the shape of a street corner in a quick sketch or a few written lines. No artistic experience needed.', category: 'Side Quests', difficulty: 'Easy', points: 15, duration: 'About 20 min', instructions: ['Choose a safe place to pause without blocking a footpath.', 'Notice three shapes, colours or textures nearby.', 'Make a tiny sketch or describe the scene in your journal.'], kind: 'side' },
   { id: 'side-shop-sign', title: 'Read the old shop signs', location: 'A market street · Bengaluru', description: 'Look for lettering, painted boards and details that give a neighbourhood its character.', category: 'Side Quests', difficulty: 'Wanderer', points: 20, duration: 'About 25 min', instructions: ['Walk a public market street at a comfortable pace.', 'Find a sign with an interesting typeface, colour or language.', 'Write down what made it memorable; ask before photographing people or private property.'], kind: 'side' },
   { id: 'side-tree-neighbour', title: 'Meet a neighbourhood tree', location: 'Any public park · Bengaluru', description: 'Spend a few minutes with one tree and notice the small ecosystem around it.', category: 'Side Quests', difficulty: 'Easy', points: 15, duration: 'About 15 min', instructions: ['Choose a tree in a public park or on a safe public path.', 'Notice its bark, leaves and the shade it creates.', 'Leave it undisturbed and record one observation.'], kind: 'side' },
@@ -26,12 +30,6 @@ export type Quest = {
   { id: 'weekly-neighbourhood-notes', title: 'Three details, one neighbourhood', location: 'Any Bengaluru neighbourhood', description: 'Explore one neighbourhood this week and collect three small observations in your journal. Self-reported; no location tracking.', category: 'Weekly Challenges', difficulty: 'Easy', points: 35, duration: 'About 45 min', instructions: ['Choose a neighbourhood and a safe public route.', 'Notice one sound, one colour and one architectural detail.', 'Save your three observations in your journal.'], kind: 'weekly', expiresOn: '2027-01-03' },
   { id: 'weekly-water-and-green', title: 'Find a little water and green', location: 'Any public Bengaluru lake or park', description: 'Make time for a public green space or lake this week. Follow local access rules and keep wildlife undisturbed.', category: 'Weekly Challenges', difficulty: 'Wanderer', points: 40, duration: 'About 1 hr', instructions: ['Choose a public park or lake with visitor access.', 'Spend a little time walking or sitting in a permitted area.', 'Record one nature detail you noticed.'], kind: 'weekly', expiresOn: '2027-01-03' },
   { id: 'weekly-local-discovery', title: 'Support one local discovery', location: 'A local Bengaluru market or independent shop', description: 'Discover a local business or maker this week. A purchase is optional; curiosity is the goal.', category: 'Weekly Challenges', difficulty: 'Easy', points: 35, duration: 'About 30 min', instructions: ['Visit a public market or browse a local business.', 'Learn one thing about a product, craft or neighbourhood specialty.', 'Write down the discovery; ask permission before taking photos.'], kind: 'weekly', expiresOn: '2027-01-03' },
-];
-  kind?: 'main' | 'side' | 'scavenger' | 'weekly';
-  expiresOn?: string;
-};
-
-export const sampleQuests: Quest[] = [
   { id: 'cubbon-noticer', title: 'A slower lap of Cubbon', location: 'Cubbon Park · Central Bengaluru', description: 'Trade the straight path for a little wandering. Find a quiet corner and notice three small things you might usually pass by.', category: 'Places', difficulty: 'Easy', points: 30, duration: 'About 30 min', featured: true, destinationId: 'cubbon-park', instructions: ['Enter the park and choose a path you have not taken before.', 'Pause somewhere shady and notice three details around you.', 'Finish your wander with a note about the detail you liked best.'], kind: 'main' },
   { id: 'coffee-pause', title: 'The neighbourhood coffee pause', location: 'Indiranagar · East Bengaluru', description: 'Settle in at a local coffee stop. Take your time with a cup and let the neighbourhood set the pace.', category: 'Food', difficulty: 'Easy', points: 20, duration: 'About 45 min', destinationId: 'third-wave-coffee', instructions: ['Choose a café in Indiranagar that is new to you.', 'Order something you have not tried before.', 'Take a quiet moment to write down what made the stop memorable.'], kind: 'main' },
   { id: 'ngma-detail', title: 'Look closer at the gallery', location: 'National Gallery of Modern Art · Vasanth Nagar', description: 'Spend a little longer with one work of art, then notice how the old home around it shapes the visit.', category: 'Culture', difficulty: 'Wanderer', points: 40, duration: 'About 1 hr', destinationId: 'blr-museum', instructions: ['Visit the gallery during its public opening hours.', 'Choose one artwork and spend a few minutes with it.', 'Notice one architectural detail in the galleries or verandah.'], kind: 'main' },
