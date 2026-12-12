@@ -19,7 +19,8 @@ const palette = {
 };
 
 const categories = ['All', 'Places', 'Food', 'Culture', 'Hidden Gems', 'Activities', 'Side Quests', 'Scavenger Hunts', 'Weekly Challenges'] as const;
-const statuses = ['Available', 'In Progress', 'Completed'] as const;
+const statuses = ['All', 'Available', 'In Progress', 'Completed'] as const;
+type StatusFilter = QuestStatus | 'All';
 type QuestFilter = QuestCategory | 'All';
 export type QuestStatus = QuestProgressStatus;
 
@@ -40,16 +41,18 @@ type Props = {
 
 function QuestsScreen({ quests, catalogLoading, catalogError, questStatuses, questStepProgress, onQuestStatusChange, onQuestStepComplete, savedQuestIds, onToggleSavedQuest, selectedQuestId, onSelectQuest, onOpenDestination }: Props) {
   const [category, setCategory] = useState<QuestFilter>('All');
-  const [statusFilter, setStatusFilter] = useState<QuestStatus>('Available');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const getStatus = (quest: Quest): QuestStatus => questStatuses[quest.id] ?? 'Available';
   const matchingQuests = useMemo(() => quests.filter((quest) => {
     const categoryMatches = category === 'All' || quest.category === category;
-    const statusMatches = (questStatuses[quest.id] ?? 'Available') === statusFilter;
+    const statusMatches = statusFilter === 'All' || (questStatuses[quest.id] ?? 'Available') === statusFilter;
     return categoryMatches && statusMatches;
   }), [category, questStatuses, quests, statusFilter]);
   const featured = matchingQuests.find((quest) => quest.featured) ?? matchingQuests[0];
+  const completedCount = quests.filter((quest) => (questStatuses[quest.id] ?? 'Available') === 'Completed').length;
+  const activeCount = quests.filter((quest) => (questStatuses[quest.id] ?? 'Available') === 'In Progress').length;
   const remaining = matchingQuests.filter((quest) => quest.id !== featured?.id);
   const selectedQuest = quests.find((quest) => quest.id === selectedQuestId);
 
@@ -76,6 +79,8 @@ function QuestsScreen({ quests, catalogLoading, catalogError, questStatuses, que
               <View style={styles.heroFoot}><Text style={styles.subtitle}>Little adventures await.</Text><Text style={styles.handNote}>step out,{ '\n' }look closer ↗</Text></View>
             </View>
 
+            <View style={styles.questSummary}><View style={styles.summaryIntro}><Text style={styles.summaryEyebrow}>YOUR FIELD LOG</Text><Text style={styles.summaryTitle}>Every little outing counts.</Text></View><View style={styles.summaryStat}><Text style={styles.summaryNumber}>{quests.length}</Text><Text style={styles.summaryLabel}>QUESTS</Text></View><View style={styles.summaryStat}><Text style={styles.summaryNumber}>{activeCount}</Text><Text style={styles.summaryLabel}>ACTIVE</Text></View><View style={styles.summaryStat}><Text style={styles.summaryNumber}>{completedCount}</Text><Text style={styles.summaryLabel}>DONE</Text></View></View>
+
             <Text style={styles.filterCaption}>PICK YOUR KIND OF DETOUR</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
               {categories.map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: category === item }} onPress={() => setCategory(item)} style={[styles.categoryChip, category === item && styles.categoryChipActive]}><Text style={[styles.categoryText, category === item && styles.categoryTextActive]}>{item}</Text></Pressable>)}
@@ -83,7 +88,7 @@ function QuestsScreen({ quests, catalogLoading, catalogError, questStatuses, que
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.statusRow}>
               {statuses.map((item) => {
-                const count = quests.filter((quest) => (category === 'All' || quest.category === category) && (questStatuses[quest.id] ?? 'Available') === item).length;
+                const count = item === 'All' ? quests.filter((quest) => category === 'All' || quest.category === category).length : quests.filter((quest) => (category === 'All' || quest.category === category) && (questStatuses[quest.id] ?? 'Available') === item).length;
                 const label = item === 'In Progress' ? 'Active' : item;
                 return <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: statusFilter === item }} onPress={() => setStatusFilter(item)} style={[styles.statusTab, statusFilter === item && styles.statusTabActive]}><Text style={[styles.statusText, statusFilter === item && styles.statusTextActive]}>{label}</Text><Text style={[styles.statusCount, statusFilter === item && styles.statusTextActive]}>{count}</Text></Pressable>;
               })}
@@ -207,8 +212,9 @@ function Meta({ label, value }: { label: string; value: string }) {
   return <View style={styles.metaCell}><Text style={styles.metaLabel}>{label}</Text><Text style={styles.metaDetail}>{value}</Text></View>;
 }
 
-function EmptyQuests({ status, category }: { status: QuestStatus; category: QuestFilter }) {
-  return <View style={styles.emptyState}><View style={styles.emptyStamp}><Text style={styles.emptyStampText}>NEXT{ '\n' }PAGE</Text></View><Text style={styles.emptyTitle}>No {status === 'In Progress' ? 'active' : status.toLowerCase()} quests{category !== 'All' ? ` in ${category.toLowerCase()}` : ''} yet.</Text><Text style={styles.emptyCopy}>Choose an available quest to begin, or try another category.</Text></View>;
+function EmptyQuests({ status, category }: { status: StatusFilter; category: QuestFilter }) {
+  const statusLabel = status === 'All' ? 'matching' : status === 'In Progress' ? 'active' : status.toLowerCase();
+  return <View style={styles.emptyState}><View style={styles.emptyStamp}><Text style={styles.emptyStampText}>NEXT{ '\n' }PAGE</Text></View><Text style={styles.emptyTitle}>No {statusLabel} quests{category !== 'All' ? ` in ${category.toLowerCase()}` : ''} yet.</Text><Text style={styles.emptyCopy}>Choose another chapter or check back for a new city adventure.</Text></View>;
 }
 
 const styles = StyleSheet.create({
@@ -238,6 +244,13 @@ const styles = StyleSheet.create({
   statusText: { color: palette.muted, fontSize: 10 },
   statusTextActive: { color: palette.walnut, fontWeight: '700' },
   statusCount: { color: palette.olive, fontSize: 8 },
+  questSummary: { alignItems: 'center', backgroundColor: '#EAE0CE', flexDirection: 'row', gap: 10, marginHorizontal: spacing.screen, marginTop: 19, padding: 11 },
+  summaryIntro: { flex: 1 },
+  summaryEyebrow: { color: palette.cinnamon, fontSize: 6, fontWeight: '700', letterSpacing: 0.9 },
+  summaryTitle: { color: palette.walnut, fontFamily: 'Georgia', fontSize: 12, fontStyle: 'italic', marginTop: 4 },
+  summaryStat: { alignItems: 'center', borderLeftColor: '#D4C5AF', borderLeftWidth: 1, minWidth: 34, paddingLeft: 8 },
+  summaryNumber: { color: palette.ink, fontFamily: 'Georgia', fontSize: 17 },
+  summaryLabel: { color: palette.muted, fontSize: 5, fontWeight: '700', letterSpacing: 0.5, marginTop: 2 },
   sectionHeading: { alignItems: 'center', flexDirection: 'row', gap: 10, marginHorizontal: spacing.screen, marginTop: 22, marginBottom: 12 },
   sectionNumber: { color: palette.cinnamon, fontFamily: 'Georgia', fontSize: 16, fontStyle: 'italic' },
   sectionCopy: { flex: 1 },
@@ -262,7 +275,7 @@ const styles = StyleSheet.create({
   openLabel: { color: palette.walnut, fontSize: 8, fontWeight: '700', letterSpacing: 0.7 },
   divider: { backgroundColor: palette.rule, height: StyleSheet.hairlineWidth, marginHorizontal: spacing.screen, marginTop: 24 },
   questList: { paddingHorizontal: spacing.screen },
-  questRow: { alignItems: 'center', borderBottomColor: palette.rule, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', gap: 10, paddingVertical: 13 },
+  questRow: { alignItems: 'center', backgroundColor: palette.sheet, borderColor: '#E8DDCA', borderWidth: 1, flexDirection: 'row', gap: 10, marginBottom: 9, paddingHorizontal: 10, paddingVertical: 13 },
   rowIndex: { alignItems: 'center', alignSelf: 'stretch', justifyContent: 'center', width: 26 },
   rowIndexText: { color: palette.cinnamon, fontFamily: 'Georgia', fontSize: 12, fontStyle: 'italic' },
   rowIndexRule: { backgroundColor: palette.rule, height: 22, marginTop: 7, width: 1 },
