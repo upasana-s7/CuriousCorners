@@ -113,7 +113,22 @@ function ProfileScreen({ quests, questStatuses, questStepProgress = {}, complete
         </View>
 
         <View style={styles.divider} />
-        <SectionHeading number="06" title="Settings & preferences" note="A FEW THINGS ABOUT THIS JOURNAL" />
+        <SectionHeading number="06" title="Explorer passport" note="COLLECTED THROUGH COMPLETED QUESTS" />
+        <View style={styles.passportCard}>
+          <Text style={styles.passportHeading}>BENGALURU FIELD PASSPORT</Text>
+          <Text style={styles.passportCount}>{completedQuests.length} / {quests.length} quest stamps</Text>
+          <View style={styles.passportTrack}><View style={[styles.passportFill, { width: `${quests.length ? Math.min(100, completedQuests.length / quests.length * 100) : 0}%` }]} /></View>
+          <Text style={styles.passportNote}>Stamps unlock when a quest is completed. Progress is self-reported; no location tracking is used.</Text>
+          <View style={styles.passportBadges}>
+            <PassportStamp label="MAIN QUESTS" count={completedQuests.filter((quest) => !quest.kind || quest.kind === 'main').length} />
+            <PassportStamp label="SIDE QUESTS" count={completedQuests.filter((quest) => quest.kind === 'side').length} />
+            <PassportStamp label="SCAVENGER HUNTS" count={completedQuests.filter((quest) => quest.kind === 'scavenger').length} />
+            <PassportStamp label="WEEKLY" count={completedQuests.filter((quest) => quest.kind === 'weekly').length} />
+          </View>
+        </View>
+
+        <View style={styles.divider} />
+        <SectionHeading number="07" title="Settings & preferences" note="A FEW THINGS ABOUT THIS JOURNAL" />
         <View style={styles.preferences}>
           <Preference label="ACCOUNT" value={isPermanentAccount ? `Signed in${user?.fullName ? ` as ${user.fullName}` : ''}` : authAvailable ? 'Guest browsing / no login required' : 'Guest mode on this platform'} />
           <Preference label="DISCOVERY AREA" value="Bengaluru, India" />
@@ -125,6 +140,10 @@ function ProfileScreen({ quests, questStatuses, questStepProgress = {}, complete
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+function PassportStamp({ label, count }: { label: string; count: number }) {
+  return <View style={styles.passportStamp}><Text style={styles.passportStampCount}>{count > 0 ? '✳' : '○'}  {count}</Text><Text style={styles.passportStampLabel}>{label}</Text></View>;
 }
 
 function SectionHeading({ number, title, note }: { number: string; title: string; note: string }) {
@@ -148,6 +167,16 @@ function Preference({ label, value, last = false }: { label: string; value: stri
 }
 
 const styles = StyleSheet.create({
+  passportCard: { backgroundColor: palette.sheet, borderColor: palette.rule, borderWidth: 1, marginHorizontal: spacing.screen, padding: 14 },
+  passportHeading: { color: palette.cinnamon, fontSize: 7, fontWeight: '700', letterSpacing: 1.1 },
+  passportCount: { color: palette.ink, fontFamily: 'Georgia', fontSize: 20, marginTop: 8 },
+  passportTrack: { backgroundColor: '#EAE0CE', height: 6, marginTop: 10, overflow: 'hidden' },
+  passportFill: { backgroundColor: palette.olive, height: '100%' },
+  passportNote: { color: palette.muted, fontSize: 9, lineHeight: 14, marginTop: 8 },
+  passportBadges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 13 },
+  passportStamp: { borderColor: palette.rule, borderStyle: 'dashed', borderWidth: 1, minWidth: '46%', padding: 9 },
+  passportStampCount: { color: palette.olive, fontFamily: 'Georgia', fontSize: 14 },
+  passportStampLabel: { color: palette.muted, fontSize: 6, fontWeight: '700', letterSpacing: 0.7, marginTop: 4 },
   safe: { backgroundColor: palette.paper, flex: 1 },
   content: { paddingBottom: 34 },
   masthead: { alignItems: 'center', borderBottomColor: palette.rule, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: spacing.screen, paddingBottom: 13, paddingTop: 9 },
