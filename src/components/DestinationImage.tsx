@@ -6,20 +6,18 @@ type Props = { uri: string; label: string; style: StyleProp<ViewStyle> };
 
 function DestinationImage({ uri, label, style }: Props) {
   const [failed, setFailed] = useState(false);
-
   useEffect(() => setFailed(false), [uri]);
 
   return (
     <View accessibilityLabel={label} style={[styles.frame, style]}>
       {failed ? (
         <View style={styles.fallback}>
-          <View style={styles.sun} />
-          <View style={styles.hillBack} />
-          <View style={styles.hillFront} />
-          <Text numberOfLines={1} style={styles.label}>{label}</Text>
+          <Text style={styles.mark}>PHOTO NOTE</Text>
+          <Text numberOfLines={2} style={styles.label}>{label}</Text>
+          <Text style={styles.hint}>Image unavailable</Text>
         </View>
       ) : (
-        <Image accessibilityLabel={label} onError={() => setFailed(true)} source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <Image accessibilityLabel={`Photograph of ${label}`} onError={() => setFailed(true)} source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
       )}
     </View>
   );
@@ -27,11 +25,10 @@ function DestinationImage({ uri, label, style }: Props) {
 
 const styles = StyleSheet.create({
   frame: { backgroundColor: colors.line, overflow: 'hidden' },
-  fallback: { backgroundColor: '#E5E2D6', flex: 1, justifyContent: 'flex-end', overflow: 'hidden', padding: 12 },
-  sun: { backgroundColor: '#D8A887', borderRadius: 28, height: 56, position: 'absolute', right: '14%', top: '15%', width: 56 },
-  hillBack: { backgroundColor: '#C6D0BD', borderTopLeftRadius: 110, borderTopRightRadius: 90, bottom: -35, height: '68%', left: '-18%', position: 'absolute', transform: [{ rotate: '-9deg' }], width: '88%' },
-  hillFront: { backgroundColor: '#AAB9A4', borderTopLeftRadius: 100, borderTopRightRadius: 120, bottom: -48, height: '55%', position: 'absolute', right: '-20%', transform: [{ rotate: '12deg' }], width: '88%' },
-  label: { color: colors.ink, fontSize: 9, fontWeight: '700', letterSpacing: 0.6, zIndex: 1 },
+  fallback: { alignItems: 'center', backgroundColor: '#F0E8D9', borderColor: '#D8C9B4', borderStyle: 'dashed', borderWidth: 1, flex: 1, justifyContent: 'center', padding: 9 },
+  mark: { color: '#A75D3E', fontSize: 7, fontWeight: '700', letterSpacing: 1.2 },
+  label: { color: '#3D2B20', fontFamily: 'Georgia', fontSize: 12, marginTop: 7, textAlign: 'center' },
+  hint: { color: '#897660', fontSize: 7, marginTop: 5 },
 });
 
 export default DestinationImage;
