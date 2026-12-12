@@ -18,7 +18,7 @@ const palette = {
   rule: '#D8C9B4',
 };
 
-const categories = ['All', 'Places', 'Food', 'Culture', 'Hidden Gems', 'Activities'] as const;
+const categories = ['All', 'Places', 'Food', 'Culture', 'Hidden Gems', 'Activities', 'Side Quests', 'Scavenger Hunts', 'Weekly Challenges'] as const;
 const statuses = ['Available', 'In Progress', 'Completed'] as const;
 type QuestFilter = QuestCategory | 'All';
 export type QuestStatus = QuestProgressStatus;
