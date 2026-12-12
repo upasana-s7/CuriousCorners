@@ -545,3 +545,20 @@ export async function createJournalEntry(uid: string, title: string, reflection:
     createdAt: firestoreModule.serverTimestamp(),
   });
 }
+
+
+export async function updateJournalEntry(uid: string, entryId: string, title: string, reflection: string) {
+  const cleanTitle = title.trim();
+  const cleanReflection = reflection.trim();
+  if (cleanTitle.length < 2 || cleanTitle.length > 80 || cleanReflection.length < 2 || cleanReflection.length > 1200) {
+    throw new Error('Add a short title and a reflection between 2 and 1,200 characters.');
+  }
+  const { db: activeDb, firestoreModule } = requireFirebase();
+  const entryRef = firestoreModule.doc(activeDb, 'users', uid, 'journalEntries', entryId);
+  await firestoreModule.updateDoc(entryRef, { title: cleanTitle, reflection: cleanReflection });
+}
+
+export async function deleteJournalEntry(uid: string, entryId: string) {
+  const { db: activeDb, firestoreModule } = requireFirebase();
+  await firestoreModule.deleteDoc(firestoreModule.doc(activeDb, 'users', uid, 'journalEntries', entryId));
+}
