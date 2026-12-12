@@ -1,0 +1,25 @@
+html,
+body,
+#map {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow: hidden;
+  background: #e8e3d5;
+  font-family: sans-serif;
+}
+
+.leaflet-container {
+  background: #e8e3d5;
+  outline: none;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #fbf6ec;
+  color: #3d2b20;
+}

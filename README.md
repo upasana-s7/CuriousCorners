@@ -1,4 +1,6 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# CuriousCorners
+
+An editorial Bengaluru discovery journal for finding places to explore around the city, built with [React Native](https://reactnative.dev).
 
 # Getting Started
 
@@ -111,3 +113,25 @@ To learn more about React Native, take a look at the following resources:
 - [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
 - [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
 - [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+
+## CuriousCorners Firebase integration
+
+The Android app uses the existing React Native Firebase installation. Public catalog documents are read from `destinations/{destinationId}` and `quests/{questId}`. When either collection is empty, the app uses its bundled starter catalog. User data is stored under `users/{uid}` with `savedPlaces`, `savedQuests`, `questProgress`, and `activity` subcollections. Firebase anonymous authentication supplies a persistent guest UID; creating an email account while browsing links that credential to the same UID. Signing in to a separate existing account offers the existing guest data merge prompt.
+
+### Firebase Console setup
+
+1. In Firebase Authentication, enable **Anonymous** and **Email/Password** sign-in providers.
+2. Confirm the Android app registered in this Firebase project has package ID `com.velora.app`, and that `android/app/google-services.json` belongs to that app. The file is already present; do not paste its contents into logs or reports.
+3. Create a Cloud Firestore database if the project does not already have one.
+4. Publish the repository's `firestore.rules` in Firebase Console > Firestore Database > Rules (or deploy with Firebase CLI after selecting the intended project). The rules allow public reads of the two catalog collections, deny client catalog writes, and scope profile/saves/progress to the authenticated UID. No deployment was performed from this workspace.
+5. In Firestore Data, add documents to `destinations` and `quests`. Use each bundled item's `id` from `src/data/destinations.ts` or `src/data/quests.ts` as its document ID; copy its fields as Firestore fields. Destination documents use `name`, `area`, `category`, `description`, `image`, `note`, and optional numeric `latitude`/`longitude` plus optional string-array `relatedQuestIds`. Quest documents use `title`, `location`, `description`, `category`, `difficulty`, numeric `points`, `duration`, optional boolean `featured`, optional string `destinationId`, and string-array `instructions`. Use the existing bundled records as the initial content to keep references consistent. Catalog documents with missing required fields are ignored; empty or invalid collections fall back to the bundled records.
+
+### Test on the Vivo phone
+
+1. Keep the existing Metro process on port 8081 running and reload the app. No Gradle task or build cleanup is needed for these JavaScript and rules changes when the installed app already contains the configured Firebase native modules.
+2. With network access, verify Explore and Quests show the updating hint briefly and then load the Firestore catalog; edit a catalog document in Console and verify the subscribed app updates. Map markers use Firestore latitude/longitude when supplied, while its existing illustrated map styling remains in place.
+3. Save a destination, save a quest, start it, and complete it. Confirm the corresponding documents appear below `users/{anonymous uid}` and the Profile counts update. Force close and reopen: the anonymous Firebase session and Firestore state should return.
+4. Register an email account from the guest session and confirm the same UID keeps the saved items and quest progress. Separately, signing into an existing account should offer to merge the guest snapshot.
+5. Turn off the network to confirm bundled catalog browsing remains available. Firestore writes require connectivity when they cannot be committed from the local cache; the Profile screen shows sync errors.
+
+The current service intentionally supports Firebase only on Android (`Platform.OS === 'android'`). iOS currently uses local guest state and bundled catalog data. An older installed APK that does not include the Firebase native modules needs a native rebuild before anonymous auth and Firestore can run; this project was not rebuilt here.

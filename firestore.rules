@@ -1,0 +1,117 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validProfile(uid) {
+      return request.resource.data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'accountType', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'uid', 'fullName', 'email', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.fullName.size() <= 80
+        && request.resource.data.email is string
+        && (!('accountType' in request.resource.data) || request.resource.data.accountType in ['guest', 'permanent'])
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function validProgress(questId) {
+      return request.resource.data.keys().hasOnly([
+          'questId', 'status', 'startedAt', 'completedAt', 'updatedAt', 'completedStepCount', 'totalStepCount'
+        ])
+        && request.resource.data.keys().hasAll(['questId', 'status', 'updatedAt'])
+        && request.resource.data.questId == questId
+        && request.resource.data.status in ['In Progress', 'Completed']
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.startedAt is timestamp
+        && (!('completedStepCount' in request.resource.data) || (request.resource.data.completedStepCount is int && request.resource.data.completedStepCount >= 0))
+        && (!('totalStepCount' in request.resource.data) || (request.resource.data.totalStepCount is int && request.resource.data.totalStepCount >= 1 && request.resource.data.totalStepCount <= 20))
+        && (request.resource.data.status != 'Completed'
+          || request.resource.data.completedAt is timestamp);
+    }
+
+    // Catalog records are maintained by trusted project administrators and
+    // consumed by all visitors. The mobile client cannot publish content.
+    match /destinations/{destinationId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /quests/{questId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow get, list: if owns(uid);
+      allow create: if owns(uid) && validProfile(uid);
+      allow update: if owns(uid)
+        && validProfile(uid)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+
+      match /savedPlaces/{placeId} {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid)
+          && request.resource.data.keys().hasOnly(['placeId', 'savedAt'])
+          && request.resource.data.keys().hasAll(['placeId', 'savedAt'])
+          && request.resource.data.placeId == placeId
+          && request.resource.data.savedAt is timestamp;
+        allow delete: if owns(uid);
+      }
+
+      match /savedQuests/{questId} {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid)
+          && request.resource.data.keys().hasOnly(['questId', 'savedAt'])
+          && request.resource.data.keys().hasAll(['questId', 'savedAt'])
+          && request.resource.data.questId == questId
+          && request.resource.data.savedAt is timestamp;
+        allow delete: if owns(uid);
+      }
+
+      match /questProgress/{questId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && validProgress(questId);
+        allow update: if owns(uid)
+          && validProgress(questId)
+          && resource.data.status == 'In Progress'
+          && request.resource.data.totalStepCount >= request.resource.data.completedStepCount
+          && request.resource.data.completedStepCount > resource.data.get('completedStepCount', 0)
+          && ((request.resource.data.status == 'In Progress'
+              && request.resource.data.completedStepCount <= request.resource.data.totalStepCount
+              && request.resource.data.totalStepCount == resource.data.get('totalStepCount', request.resource.data.totalStepCount))
+            || (request.resource.data.status == 'Completed'
+              && request.resource.data.completedStepCount == request.resource.data.totalStepCount));
+        allow delete: if owns(uid);
+      }
+
+      match /activity/{activityId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['type', 'referenceId', 'timestamp'])
+          && request.resource.data.keys().hasAll(['type', 'referenceId', 'timestamp'])
+          && request.resource.data.type in ['quest_started', 'quest_completed']
+          && request.resource.data.referenceId is string
+          && request.resource.data.timestamp is timestamp
+          && ((request.resource.data.type == 'quest_started'
+              && activityId == 'quest-started-' + request.resource.data.referenceId)
+            || (request.resource.data.type == 'quest_completed'
+              && activityId == 'quest-completed-' + request.resource.data.referenceId));
+        allow update: if false;
+        allow delete: if owns(uid);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
