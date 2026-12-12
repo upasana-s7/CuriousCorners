@@ -32,7 +32,7 @@ function AppNavigator() {
   const savedPlaces = state.savedPlaceIds.map((id) => catalog.destinations.find((place) => place.id === id)).filter((place) => place !== undefined);
   const savedQuests = state.savedQuestIds.map((id) => catalog.quests.find((quest) => quest.id === id)).filter((quest) => quest !== undefined);
   const completedQuests = state.completedQuestHistory.map((id) => catalog.quests.find((quest) => quest.id === id)).filter((quest) => quest !== undefined);
-  const completedDestinationIds = completedQuests.map((quest) => quest.destinationId).filter((id): id is string => !!id);
+  const completedDestinationIds = [...new Set(completedQuests.map((quest) => quest.destinationId).filter((id): id is string => !!id))];
 
   const openDestinationDetails = (destinationId: string, returnTab: TabName = 'Explore') => {
     setExploreDetailId(destinationId);
