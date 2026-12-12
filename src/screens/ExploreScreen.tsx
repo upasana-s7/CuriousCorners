@@ -38,10 +38,6 @@ function ExploreScreen({ destinations, quests, catalogLoading, catalogError, det
   const [category, setCategory] = useState('All');
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const lastSurpriseIdRef = useRef<string | null>(null);
-  const today = new Date();
-  const todayKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
-  const daySeed = Number(todayKey.replace(/-/g, ''));
-  const dailyDestination = destinations.length ? destinations[daySeed % destinations.length] : undefined;
   const surpriseMe = () => {
     if (!destinations.length) return;
     const alternatives = destinations.filter((place) => place.id !== lastSurpriseIdRef.current);
