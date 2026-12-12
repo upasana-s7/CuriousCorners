@@ -34,6 +34,7 @@ function mapCategoryFor(place: Destination): Exclude<Category, 'All'> | undefine
 
 type Props = {
   destinations: Destination[];
+  completedDestinationIds: string[];
   catalogLoading: boolean;
   catalogError: string | null;
   destination: Destination | null;
@@ -42,7 +43,7 @@ type Props = {
   onOpenDetails: (destinationId: string) => void;
 };
 
-function MapScreen({ destinations, catalogLoading, catalogError, destination, isVisible, onSelectDestination, onOpenDetails }: Props) {
+function MapScreen({ destinations, completedDestinationIds, catalogLoading, catalogError, destination, isVisible, onSelectDestination, onOpenDetails }: Props) {
   const [category, setCategory] = useState<Category>('All');
   const [detailsOpen, setDetailsOpen] = useState(false);
   useEffect(() => setDetailsOpen(false), [destination?.id]);
@@ -79,6 +80,11 @@ function MapScreen({ destinations, catalogLoading, catalogError, destination, is
         </ScrollView>
 
         <View style={styles.mapHeading}><Text style={styles.mapHeadingTitle}>Bengaluru</Text><Text style={styles.mapHeadingNote}>OPENSTREETMAP  ·  TAP A PIN</Text></View>
+        <View style={styles.cityProgress}>
+          <View style={styles.cityProgressTop}><Text style={styles.cityProgressLabel}>YOUR CITY FOOTPRINT</Text><Text style={styles.cityProgressCount}>{completedDestinationIds.length} / {destinations.length}</Text></View>
+          <View style={styles.cityProgressTrack}><View style={[styles.cityProgressFill, { width: `${destinations.length ? Math.min(100, completedDestinationIds.length / destinations.length * 100) : 0}%` }]} /></View>
+          <Text style={styles.cityProgressNote}>Places linked to completed quests are marked as explored. Other places remain open to discover; visiting is self-reported, not GPS verified.</Text>
+        </View>
         <LeafletMap
           destinations={visiblePlaces}
           selectedDestinationId={destination?.id ?? null}
@@ -119,6 +125,13 @@ function MapScreen({ destinations, catalogLoading, catalogError, destination, is
 }
 
 const styles = StyleSheet.create({
+  cityProgress: { backgroundColor: palette.sheet, borderColor: palette.rule, borderWidth: 1, marginHorizontal: spacing.screen, marginBottom: 12, padding: 12 },
+  cityProgressTop: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  cityProgressLabel: { color: palette.cinnamon, fontSize: 7, fontWeight: '700', letterSpacing: 1 },
+  cityProgressCount: { color: palette.ink, fontFamily: 'Georgia', fontSize: 15 },
+  cityProgressTrack: { backgroundColor: '#EAE0CE', height: 6, marginTop: 8, overflow: 'hidden' },
+  cityProgressFill: { backgroundColor: palette.olive, height: '100%' },
+  cityProgressNote: { color: palette.muted, fontSize: 8, lineHeight: 13, marginTop: 7 },
   safe: { backgroundColor: palette.paper, flex: 1 },
   content: { paddingBottom: 32 },
   masthead: { alignItems: 'center', borderBottomColor: palette.rule, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: spacing.screen, paddingBottom: 13, paddingTop: 9 },
