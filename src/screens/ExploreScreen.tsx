@@ -139,7 +139,7 @@ function ExploreScreen({ destinations, quests, catalogLoading, catalogError, det
         <View style={styles.sectionDivider} />
         <SectionHeading number="03" title="Choose your kind of day" note="FILTER THE PLACES ABOVE" />
         <View style={styles.moodRow}>
-          {[{ label: 'Green pause', value: 'Outdoors' }, { label: 'Art & history', value: 'Culture' }, { label: 'Coffee stop', value: 'Food & drink' }, { label: 'Neighbourhood walk', value: 'Neighbourhoods' }].map((mood) => <Pressable key={mood.value} accessibilityRole="button" onPress={() => { setCategory(mood.value); scrollRef.current?.scrollTo({ y: 0, animated: true }); }} style={styles.moodChip}><Text style={styles.moodText}>{mood.label}  ↗</Text></Pressable>)}
+          {[{ label: 'Green pause', value: 'Outdoors & Nature' }, { label: 'Art & history', value: 'Culture & Heritage' }, { label: 'Coffee stop', value: 'Cafes & Hangout Spots' }, { label: 'Neighbourhood walk', value: 'Streets & Neighbourhoods' }].map((mood) => <Pressable key={mood.value} accessibilityRole="button" onPress={() => { setCategory(mood.value); scrollRef.current?.scrollTo({ y: 0, animated: true }); }} style={styles.moodChip}><Text style={styles.moodText}>{mood.label}  ↗</Text></Pressable>)}
         </View>
         <View style={styles.footer}><View style={styles.footerRule} /><Text style={styles.footerText}>COLLECT MOMENTS, NOT MILESTONES</Text><Text style={styles.footerMark}>✳</Text></View>
         </>}

@@ -1,4 +1,4 @@
-export type QuestCategory = 'Places' | 'Food' | 'Culture' | 'Hidden Gems' | 'Activities';
+export type QuestCategory = 'Places' | 'Food' | 'Culture' | 'Hidden Gems' | 'Activities' | 'Side Quests' | 'Scavenger Hunts' | 'Weekly Challenges';
 
 export type Quest = {
   id: string;
@@ -12,37 +12,22 @@ export type Quest = {
   featured?: boolean;
   destinationId?: string;
   instructions: string[];
+  kind?: 'main' | 'side' | 'scavenger' | 'weekly';
+  expiresOn?: string;
 };
 
 export const sampleQuests: Quest[] = [
-  {
-    id: 'cubbon-noticer', title: 'A slower lap of Cubbon', location: 'Cubbon Park · Central Bengaluru',
-    description: 'Trade the straight path for a little wandering. Find a quiet corner and notice three small things you might usually pass by.',
-    category: 'Places', difficulty: 'Easy', points: 30, duration: 'About 30 min', featured: true, destinationId: 'cubbon-park',
-    instructions: ['Enter the park and choose a path you have not taken before.', 'Pause somewhere shady and notice three details around you.', 'Finish your wander with a note about the detail you liked best.'],
-  },
-  {
-    id: 'coffee-pause', title: 'The neighbourhood coffee pause', location: 'Indiranagar · East Bengaluru',
-    description: 'Settle in at a local coffee stop. Take your time with a cup and let the neighbourhood set the pace.',
-    category: 'Food', difficulty: 'Easy', points: 20, duration: 'About 45 min', destinationId: 'third-wave-coffee',
-    instructions: ['Choose a café in Indiranagar that is new to you.', 'Order something you have not tried before.', 'Take a quiet moment to write down what made the stop memorable.'],
-  },
-  {
-    id: 'ngma-detail', title: 'Look closer at the gallery', location: 'National Gallery of Modern Art · Vasanth Nagar',
-    description: 'Spend a little longer with one work of art, then notice how the old home around it shapes the visit.',
-    category: 'Culture', difficulty: 'Wanderer', points: 40, duration: 'About 1 hr', destinationId: 'blr-museum',
-    instructions: ['Visit the gallery during its public opening hours.', 'Choose one artwork and spend a few minutes with it.', 'Notice one architectural detail in the galleries or verandah.'],
-  },
-  {
-    id: 'bugle-rock', title: 'Find the old rock', location: 'Bugle Rock Park · Basavanagudi',
-    description: 'Take a gentle walk through one of Basavanagudi’s quieter green spaces and look for the park’s ancient rock formations.',
-    category: 'Hidden Gems', difficulty: 'Curious', points: 35, duration: 'About 40 min',
-    instructions: ['Make your way to Bugle Rock Park in Basavanagudi.', 'Walk the public paths and look for the old rock formations.', 'Pick a peaceful spot to pause before heading back.'],
-  },
-  {
-    id: 'sankey-loop', title: 'A little loop by the lake', location: 'Sankey Tank · Sadashivanagar',
-    description: 'Take an unhurried walk beside the water. Let the changing light and sounds be the whole itinerary.',
-    category: 'Activities', difficulty: 'Easy', points: 25, duration: 'About 30 min', destinationId: 'sankey-tank',
-    instructions: ['Arrive at Sankey Tank during public visiting hours.', 'Follow the public walking path at an easy pace.', 'Pause by the water and notice how the lake changes with the light.'],
-  },
+  { id: 'cubbon-noticer', title: 'A slower lap of Cubbon', location: 'Cubbon Park · Central Bengaluru', description: 'Trade the straight path for a little wandering. Find a quiet corner and notice three small things you might usually pass by.', category: 'Places', difficulty: 'Easy', points: 30, duration: 'About 30 min', featured: true, destinationId: 'cubbon-park', instructions: ['Enter the park and choose a path you have not taken before.', 'Pause somewhere shady and notice three details around you.', 'Finish your wander with a note about the detail you liked best.'], kind: 'main' },
+  { id: 'coffee-pause', title: 'The neighbourhood coffee pause', location: 'Indiranagar · East Bengaluru', description: 'Settle in at a local coffee stop. Take your time with a cup and let the neighbourhood set the pace.', category: 'Food', difficulty: 'Easy', points: 20, duration: 'About 45 min', destinationId: 'third-wave-coffee', instructions: ['Choose a café in Indiranagar that is new to you.', 'Order something you have not tried before.', 'Take a quiet moment to write down what made the stop memorable.'], kind: 'main' },
+  { id: 'ngma-detail', title: 'Look closer at the gallery', location: 'National Gallery of Modern Art · Vasanth Nagar', description: 'Spend a little longer with one work of art, then notice how the old home around it shapes the visit.', category: 'Culture', difficulty: 'Wanderer', points: 40, duration: 'About 1 hr', destinationId: 'blr-museum', instructions: ['Visit the gallery during its public opening hours.', 'Choose one artwork and spend a few minutes with it.', 'Notice one architectural detail in the galleries or verandah.'], kind: 'main' },
+  { id: 'bugle-rock', title: 'Find the old rock', location: 'Bugle Rock Park · Basavanagudi', description: 'Take a gentle walk through one of Basavanagudi’s quieter green spaces and look for the park’s ancient rock formations.', category: 'Hidden Gems', difficulty: 'Curious', points: 35, duration: 'About 40 min', destinationId: 'bugle-rock', instructions: ['Make your way to Bugle Rock Park in Basavanagudi.', 'Walk the public paths and look for the old rock formations.', 'Pick a peaceful spot to pause before heading back.'], kind: 'main' },
+  { id: 'sankey-loop', title: 'A little loop by the lake', location: 'Sankey Tank · Sadashivanagar', description: 'Take an unhurried walk beside the water. Let the changing light and sounds be the whole itinerary.', category: 'Activities', difficulty: 'Easy', points: 25, duration: 'About 30 min', destinationId: 'sankey-tank', instructions: ['Arrive at Sankey Tank during public visiting hours.', 'Follow the public walking path at an easy pace.', 'Pause by the water and notice how the lake changes with the light.'], kind: 'main' },
+  { id: 'side-colour-hunt', title: 'A city in five colours', location: 'Any public street · Bengaluru', description: 'A low-pressure observation challenge. Find five different colours in everyday street details.', category: 'Side Quests', difficulty: 'Easy', points: 15, duration: 'About 20 min', instructions: ['Choose a safe public street or market.', 'Notice five distinct colours in signs, flowers, doors or buildings.', 'Save one favourite detail as a photo or a short note.'], kind: 'side' },
+  { id: 'side-sound-map', title: 'Listen to the neighbourhood', location: 'Any public neighbourhood · Bengaluru', description: 'Pause and notice the soundscape around you without recording other people.', category: 'Side Quests', difficulty: 'Easy', points: 15, duration: 'About 15 min', instructions: ['Stand somewhere safe and out of the way.', 'Notice three different sounds around you.', 'Write a few words about the mood they create.'], kind: 'side' },
+  { id: 'side-local-snack', title: 'Try a local small bite', location: 'A local food lane · Bengaluru', description: 'Discover a snack you have not tried before, while being mindful of your own dietary needs.', category: 'Side Quests', difficulty: 'Wanderer', points: 20, duration: 'About 30 min', destinationId: 'vv-puram-food-street', instructions: ['Choose a clean, open food stall or bakery.', 'Ask what a local favourite is and check ingredients if needed.', 'Note the name of the snack and what you thought of it.'], kind: 'side' },
+  { id: 'hunt-heritage-detail', title: 'The heritage detail hunt', location: 'Bengaluru Palace · Vasanth Nagar', description: 'Look for architectural details that tell a story. Follow venue rules and stay in public visitor areas.', category: 'Scavenger Hunts', difficulty: 'Curious', points: 35, duration: 'About 45 min', destinationId: 'bangalore-palace', instructions: ['Find one carved, patterned or decorative detail.', 'Notice one doorway, arch or window shape.', 'Spot a feature that looks different from modern buildings.', 'Choose your favourite detail and record why it stood out.'], kind: 'scavenger' },
+  { id: 'hunt-lake-life', title: 'Little signs of lake life', location: 'Agara Lake · HSR Layout', description: 'A gentle nature scavenger hunt focused on observation, not collecting or disturbing wildlife.', category: 'Scavenger Hunts', difficulty: 'Wanderer', points: 30, duration: 'About 40 min', destinationId: 'agara-lake', instructions: ['From the public path, notice one water bird from a respectful distance.', 'Find a plant growing near the water.', 'Look for a sign of changing seasons or weather.', 'Leave the habitat exactly as you found it.'], kind: 'scavenger' },
+  { id: 'hunt-street-story', title: 'A street tells a story', location: 'Church Street · Central Bengaluru', description: 'Read a street through its public details: signs, shopfronts, textures and old-new contrasts.', category: 'Scavenger Hunts', difficulty: 'Easy', points: 25, duration: 'About 30 min', destinationId: 'church-street', instructions: ['Notice a shopfront or sign that catches your eye.', 'Find an older and a newer-looking building detail.', 'Spot a public artwork, bookshop or music reference.', 'Write a one-line story about the street.'], kind: 'scavenger' },
+  { id: 'weekly-green-hour', title: 'One green hour this week', location: 'Any Bengaluru park or lake', description: 'Make room for one unhurried hour outdoors this week. This challenge is a self-reported activity, not GPS verified.', category: 'Weekly Challenges', difficulty: 'Easy', points: 40, duration: '1 hour', instructions: ['Choose a public park, garden or lake path.', 'Spend up to an hour walking, sitting or observing.', 'Mark the steps complete when you are finished.'], kind: 'weekly' },
+  { id: 'weekly-new-neighbourhood', title: 'A new neighbourhood this week', location: 'Any Bengaluru neighbourhood', description: 'Visit one neighbourhood you have not explored before and notice what makes it distinct.', category: 'Weekly Challenges', difficulty: 'Wanderer', points: 50, duration: 'About 1–2 hrs', instructions: ['Choose a neighbourhood new to you.', 'Walk a safe, public route and visit one local place.', 'Record one detail you would like to remember.'], kind: 'weekly' },
 ];
