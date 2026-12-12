@@ -38,10 +38,6 @@ function ExploreScreen({ destinations, quests, catalogLoading, catalogError, det
   const [category, setCategory] = useState('All');
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const lastSurpriseIdRef = useRef<string | null>(null);
-  const today = new Date();
-  const todayKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
-  const daySeed = Number(todayKey.replace(/-/g, ''));
-  const dailyDestination = destinations.length ? destinations[daySeed % destinations.length] : undefined;
   const surpriseMe = () => {
     if (!destinations.length) return;
     const alternatives = destinations.filter((place) => place.id !== lastSurpriseIdRef.current);
@@ -59,6 +55,10 @@ function ExploreScreen({ destinations, quests, catalogLoading, catalogError, det
       || (normalizedCategory === 'culture' && normalizedPlaceCategory.split(' ').includes('culture'));
     return matchesQuery && matchesCategory;
   }), [category, destinations, query]);
+  const featuredIds = ['cubbon-park', 'bangalore-palace', 'ulsoor-lake', 'church-street', 'third-wave-coffee'];
+  const visiblePlaces = category === 'All' && !query.trim()
+    ? featuredIds.map((id) => destinations.find((place) => place.id === id)).filter((place): place is Destination => Boolean(place))
+    : filtered.slice(0, 5);
   const detailDestination = destinations.find((place) => place.id === detailDestinationId);
   const linkedQuest = detailDestination && quests.find((quest) => quest.destinationId === detailDestination.id);
 
@@ -108,24 +108,18 @@ function ExploreScreen({ destinations, quests, catalogLoading, catalogError, det
           <Text style={styles.actionHint}>A random corner from this city guide</Text>
         </View>
 
-        {dailyDestination && <Pressable accessibilityRole="button" accessibilityLabel={`Open today's corner: ${dailyDestination.name}`} onPress={() => onOpenDetails(dailyDestination)} style={styles.dailyPick}>
-          <View style={styles.dailyImageFrame}><DestinationImage label={dailyDestination.name} uri={dailyDestination.image} style={styles.dailyImage} /></View>
-          <View style={styles.dailyCopy}><Text style={styles.dailyLabel}>TODAY’S CORNER  ·  {todayKey}</Text><Text style={styles.dailyTitle}>{dailyDestination.name}</Text><Text style={styles.dailyMeta}>{dailyDestination.area}  ·  {dailyDestination.category}</Text><Text numberOfLines={2} style={styles.dailyDescription}>{dailyDestination.description}</Text></View>
-          <Text style={styles.dailyArrow}>↗</Text>
-        </Pressable>}
-
         <View style={styles.resultsHeader}>
           <View style={styles.resultsTitleWrap}>
             <Text style={styles.resultsKicker}>{category === 'All' ? 'THE CITY, PAGE BY PAGE' : 'YOUR SELECTED CHAPTER'}</Text>
             <Text style={styles.resultsTitle}>{category === 'All' ? 'Places to get lost in' : category}</Text>
           </View>
-          <View style={styles.countStamp}><Text style={styles.countNumber}>{filtered.length}</Text><Text style={styles.countLabel}>PLACES</Text></View>
+          <View style={styles.countStamp}><Text style={styles.countNumber}>{visiblePlaces.length}</Text><Text style={styles.countLabel}>PLACES</Text></View>
         </View>
-        {filtered.length ? (
+        {visiblePlaces.length ? (
           <View style={styles.destinationGrid}>
-            {filtered.map((place, index) => <DestinationCard key={place.id} destination={place} onExplore={(destination) => onExploreMap(destination.id)} onOpenDetails={onOpenDetails} saved={savedPlaceIds.includes(place.id)} onToggleSaved={onToggleSaved} index={index} />)}
+            {visiblePlaces.map((place, index) => <DestinationCard key={place.id} destination={place} onExplore={(destination) => onExploreMap(destination.id)} onOpenDetails={onOpenDetails} saved={savedPlaceIds.includes(place.id)} onToggleSaved={onToggleSaved} index={index} />)}
           </View>
-        ) : <Text style={styles.empty}>No places found in this chapter. Try another search or category.</Text>}
+        ) : <Text style={styles.empty}>No matching places in this chapter. Try another search or category.</Text>}
 
         <View style={styles.sectionDivider} />
         <SectionHeading number="03" title="Choose your kind of day" note="FILTER THE PLACES ABOVE" />
