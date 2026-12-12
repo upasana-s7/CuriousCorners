@@ -11,12 +11,8 @@ export type Quest = {
   duration: string;
   featured?: boolean;
   destinationId?: string;
-  instructions: string[];
-  kind?: 'main' | 'side' | 'scavenger' | 'weekly';
-  expiresOn?: string;
-};
+  instructions: string[
 
-export const sampleQuests: Quest[] = [
   { id: 'side-sketch-a-corner', title: 'Sketch a tiny city corner', location: 'Any safe public spot · Bengaluru', description: 'Capture the shape of a street corner in a quick sketch or a few written lines. No artistic experience needed.', category: 'Side Quests', difficulty: 'Easy', points: 15, duration: 'About 20 min', instructions: ['Choose a safe place to pause without blocking a footpath.', 'Notice three shapes, colours or textures nearby.', 'Make a tiny sketch or describe the scene in your journal.'], kind: 'side' },
   { id: 'side-shop-sign', title: 'Read the old shop signs', location: 'A market street · Bengaluru', description: 'Look for lettering, painted boards and details that give a neighbourhood its character.', category: 'Side Quests', difficulty: 'Wanderer', points: 20, duration: 'About 25 min', instructions: ['Walk a public market street at a comfortable pace.', 'Find a sign with an interesting typeface, colour or language.', 'Write down what made it memorable; ask before photographing people or private property.'], kind: 'side' },
   { id: 'side-tree-neighbour', title: 'Meet a neighbourhood tree', location: 'Any public park · Bengaluru', description: 'Spend a few minutes with one tree and notice the small ecosystem around it.', category: 'Side Quests', difficulty: 'Easy', points: 15, duration: 'About 15 min', instructions: ['Choose a tree in a public park or on a safe public path.', 'Notice its bark, leaves and the shade it creates.', 'Leave it undisturbed and record one observation.'], kind: 'side' },
