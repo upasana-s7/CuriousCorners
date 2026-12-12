@@ -59,8 +59,6 @@ function ExploreScreen({ destinations, quests, catalogLoading, catalogError, det
       || (normalizedCategory === 'culture' && normalizedPlaceCategory.split(' ').includes('culture'));
     return matchesQuery && matchesCategory;
   }), [category, destinations, query]);
-  const featured = filtered.slice(0, 3);
-  const lesserKnown = filtered.slice(3);
   const detailDestination = destinations.find((place) => place.id === detailDestinationId);
   const linkedQuest = detailDestination && quests.find((quest) => quest.destinationId === detailDestination.id);
 
@@ -116,25 +114,18 @@ function ExploreScreen({ destinations, quests, catalogLoading, catalogError, det
           <Text style={styles.dailyArrow}>↗</Text>
         </Pressable>}
 
-        <SectionHeading number="01" title="Start with a favourite" note="A FEW CITY CLASSICS" />
-        {featured.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carousel}>{featured.map((place, index) => <DestinationCard key={place.id} destination={place} onExplore={(destination) => onExploreMap(destination.id)} onOpenDetails={onOpenDetails} saved={savedPlaceIds.includes(place.id)} onToggleSaved={onToggleSaved} index={index} />)}</ScrollView> : <Text style={styles.empty}>No places found in these notes. Try another search.</Text>}
-
-        {lesserKnown.length > 0 && <>
-          <View style={styles.sectionDivider} />
-          <SectionHeading number="02" title="Turn down another street" note="SMALL FINDS, WORTH THE DETOUR" />
-          <View style={styles.listings}>
-            {lesserKnown.map((place, index) => (
-              <View key={place.id} style={styles.listing}>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Open details for ${place.name}`} onPress={() => onOpenDetails(place)} style={styles.listMain}>
-                  <View style={styles.thumbFrame}><DestinationImage label={place.name} uri={place.image} style={styles.listImage} /><Text style={styles.thumbNumber}>0{index + 1}</Text></View>
-                  <View style={styles.listCopy}><Text style={styles.listCategory}>{place.category.toUpperCase()}  ·  {place.area.toUpperCase()}</Text><Text style={styles.listName}>{place.name}</Text><Text style={styles.listNote}>{place.note}</Text></View>
-                </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={savedPlaceIds.includes(place.id) ? 'Remove saved place' : 'Save place'} onPress={() => onToggleSaved(place.id)} style={styles.listAction}><Text style={styles.saveMark}>{savedPlaceIds.includes(place.id) ? '♥' : '♡'}</Text></Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel="Explore on map" onPress={() => onExploreMap(place.id)} style={styles.listAction}><Text style={styles.listArrow}>↗</Text></Pressable>
-              </View>
-            ))}
+        <View style={styles.resultsHeader}>
+          <View style={styles.resultsTitleWrap}>
+            <Text style={styles.resultsKicker}>{category === 'All' ? 'THE CITY, PAGE BY PAGE' : 'YOUR SELECTED CHAPTER'}</Text>
+            <Text style={styles.resultsTitle}>{category === 'All' ? 'Places to get lost in' : category}</Text>
           </View>
-        </>}
+          <View style={styles.countStamp}><Text style={styles.countNumber}>{filtered.length}</Text><Text style={styles.countLabel}>PLACES</Text></View>
+        </View>
+        {filtered.length ? (
+          <View style={styles.destinationGrid}>
+            {filtered.map((place, index) => <DestinationCard key={place.id} destination={place} onExplore={(destination) => onExploreMap(destination.id)} onOpenDetails={onOpenDetails} saved={savedPlaceIds.includes(place.id)} onToggleSaved={onToggleSaved} index={index} />)}
+          </View>
+        ) : <Text style={styles.empty}>No places found in this chapter. Try another search or category.</Text>}
 
         <View style={styles.sectionDivider} />
         <SectionHeading number="03" title="Choose your kind of day" note="FILTER THE PLACES ABOVE" />
@@ -223,6 +214,14 @@ const styles = StyleSheet.create({
   sectionNote: { color: journal.muted, fontSize: 7, letterSpacing: 1.2, marginTop: 4 },
   sectionArrow: { color: journal.olive, fontSize: 16 },
   carousel: { paddingHorizontal: spacing.screen, paddingBottom: 2 },
+  resultsHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: spacing.screen, marginTop: 24, marginBottom: 13 },
+  resultsTitleWrap: { flex: 1 },
+  resultsKicker: { color: journal.cinnamon, fontSize: 7, fontWeight: '700', letterSpacing: 1.2 },
+  resultsTitle: { color: journal.ink, fontFamily: 'Georgia', fontSize: 23, lineHeight: 28, marginTop: 4 },
+  countStamp: { alignItems: 'center', borderColor: journal.cinnamon, borderStyle: 'dashed', borderWidth: 1, height: 48, justifyContent: 'center', marginLeft: 8, transform: [{ rotate: '4deg' }], width: 48 },
+  countNumber: { color: journal.cinnamon, fontFamily: 'Georgia', fontSize: 17 },
+  countLabel: { color: journal.cinnamon, fontSize: 5, fontWeight: '700', letterSpacing: 0.7 },
+  destinationGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: spacing.screen },
   destinationDetail: { paddingHorizontal: spacing.screen, paddingTop: 19 },
   backButton: { alignSelf: 'flex-start', borderBottomColor: journal.rule, borderBottomWidth: 1, paddingBottom: 6 },
   backText: { color: journal.walnut, fontSize: 8, fontWeight: '700', letterSpacing: 0.8 },
