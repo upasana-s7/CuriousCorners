@@ -135,6 +135,7 @@ function QuestRow({ quest, status, completedSteps, index, onPress }: { quest: Qu
 
 function QuestDetail({ quest, status, completedSteps, saved, onBack, onStatusChange, onCompleteStep, onToggleSaved, onOpenDestination }: { quest: Quest; status: QuestStatus; completedSteps: number; saved: boolean; onBack: () => void; onStatusChange: (status: QuestStatus) => void; onCompleteStep: (stepIndex: number) => void; onToggleSaved: () => void; onOpenDestination?: () => void }) {
   const totalSteps = quest.instructions.length;
+  const isExpired = quest.kind === 'weekly' && !!quest.expiresOn && Date.now() > new Date(`${quest.expiresOn}T23:59:59`).getTime();
   const effectiveCompletedSteps = status === 'Completed' ? totalSteps : completedSteps;
   const progress = totalSteps ? Math.round((effectiveCompletedSteps / totalSteps) * 100) : 0;
   const finalStepReady = status === 'In Progress' && effectiveCompletedSteps === totalSteps - 1;
@@ -152,6 +153,7 @@ function QuestDetail({ quest, status, completedSteps, saved, onBack, onStatusCha
     <View style={styles.detailStamp}><Text style={styles.detailStampTop}>BENGALURU FIELD NOTE</Text><Text style={styles.detailStampBottom}>{quest.category.toUpperCase()}  /  {quest.difficulty.toUpperCase()}</Text></View>
     <Text style={styles.detailTitle}>{quest.title}</Text>
     <Text style={styles.detailLocation}>⌖  {quest.location}</Text>
+    {quest.kind === 'weekly' && quest.expiresOn ? <Text style={{ color: isExpired ? palette.cinnamon : palette.olive, fontSize: 8, fontWeight: '700', letterSpacing: 0.7, marginTop: 7 }}>{isExpired ? 'CHALLENGE WINDOW ENDED' : `WEEKLY CHALLENGE · ENDS ${new Date(`${quest.expiresOn}T23:59:59`).toLocaleDateString()}`}</Text> : null}
     <View style={styles.detailMeta}><Meta label="TIME" value={quest.duration} /><Meta label="REWARD" value={`${quest.points} points`} /><Meta label="STATUS" value={displayStatus(status)} /></View>
     <View accessibilityLabel={`Quest progress ${progress} percent`} style={styles.progressCard}>
       <View style={styles.progressHeader}><Text style={styles.progressLabel}>QUEST PROGRESS</Text><Text style={styles.progressPercent}>{progress}%</Text></View>
@@ -174,8 +176,9 @@ function QuestDetail({ quest, status, completedSteps, saved, onBack, onStatusCha
       </View>;
     })}
     <View style={styles.photoNote}><Text style={styles.photoIcon}>▧</Text><View style={styles.photoCopy}><Text style={styles.photoTitle}>A small reflection</Text><Text style={styles.photoDescription}>What caught your attention? You can jot it down in your own notes if you like.</Text></View></View>
-    {status === 'Available' && <Pressable accessibilityRole="button" accessibilityLabel="Add to My Quests" onPress={() => onStatusChange('In Progress')} style={styles.primaryAction}><Text style={styles.primaryActionText}>Add to My Quests  ↗</Text></Pressable>}
-    {status === 'In Progress' && (finalStepReady
+    {isExpired && status !== 'Completed' ? <View style={styles.completedNote}><Text style={styles.completedMark}>⌁</Text><Text style={styles.completedText}>This weekly challenge has ended. Your saved progress is kept, but new steps can no longer be submitted.</Text></View> : null}
+    {status === 'Available' && !isExpired && <Pressable accessibilityRole="button" accessibilityLabel="Add to My Quests" onPress={() => onStatusChange('In Progress')} style={styles.primaryAction}><Text style={styles.primaryActionText}>Add to My Quests  ↗</Text></Pressable>}
+    {status === 'In Progress' && !isExpired && (finalStepReady
       ? <Pressable accessibilityRole="button" accessibilityLabel="Mark quest complete" onPress={confirmCompletion} style={styles.primaryAction}><Text style={styles.primaryActionText}>Confirm final activity & earn medal  ✓</Text></Pressable>
       : <Pressable accessibilityRole="button" accessibilityLabel={`Mark activity ${completedSteps + 1} complete`} onPress={() => onCompleteStep(completedSteps)} style={styles.primaryAction}><Text style={styles.primaryActionText}>Mark activity {completedSteps + 1} complete  ✓</Text></Pressable>)}
     {status === 'Completed' && <View style={styles.completedNote}><Text style={styles.completedMark}>✳</Text><Text style={styles.completedText}>Medal earned · this quest is in your completed field notes.</Text></View>}
