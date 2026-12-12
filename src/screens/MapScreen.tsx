@@ -25,7 +25,7 @@ function mapCategoryFor(place: Destination): Exclude<Category, 'All'> | undefine
   if (placeCategory[place.id]) return placeCategory[place.id];
   const value = place.category.toLowerCase();
   if (value.includes('food') || value.includes('cafe')) return 'Cafes';
-  if (value.includes('outdoor') || value.includes('nature')) return 'Nature';
+  if (value.includes('outdoor') || value.includes('nature') || value.includes('lake')) return 'Nature';
   if (value.includes('heritage')) return 'Heritage';
   if (value.includes('culture') || value.includes('art')) return 'Art & Culture';
   if (value.includes('neighbour') || value.includes('hidden')) return 'Hidden Gems';
@@ -104,6 +104,7 @@ function MapScreen({ destinations, completedDestinationIds, catalogLoading, cata
             <View style={styles.previewCopy}>
               <Text style={styles.previewCategory}>{(placeCategory[destination.id] ?? destination.category).toUpperCase()}  ·  {destination.area.toUpperCase()}</Text>
               <Text style={styles.previewTitle}>{destination.name}</Text>
+              {completedDestinationIds.includes(destination.id) ? <Text style={styles.exploredLabel}>✳  EXPLORED · QUEST COMPLETED</Text> : null}
               <Text numberOfLines={3} style={styles.previewDescription}>{destination.description}</Text>
               <Pressable accessibilityRole="button" accessibilityLabel={detailsOpen ? 'Close field note' : 'Read field note'} onPress={() => setDetailsOpen((open) => !open)} style={styles.detailsButton}><Text style={styles.detailsButtonText}>{detailsOpen ? 'Close field note  ↑' : 'Read field note  ↗'}</Text></Pressable>
             </View>
@@ -115,7 +116,8 @@ function MapScreen({ destinations, completedDestinationIds, catalogLoading, cata
         <View style={styles.sectionHeading}><Text style={styles.sectionNumber}>02</Text><View style={styles.sectionCopy}><Text style={styles.sectionTitle}>Nearby discoveries</Text><Text style={styles.sectionNote}>{destination ? `FROM ${destination.area.toUpperCase()} · SAME-AREA GUIDE` : 'SELECT A PLACE TO SEE SAME-AREA DISCOVERIES'}</Text></View><Text style={styles.sectionArrow}>↘</Text></View>
         {nearbyPlaces.length ? <View style={styles.placeList}>{nearbyPlaces.slice(0, 5).map((place, index) => <Pressable key={place.id} accessibilityRole="button" accessibilityLabel={`Select ${place.name} from same-area discoveries`} onPress={() => onSelectDestination(place)} style={styles.placeRow}>
           <View style={styles.placeThumbFrame}><DestinationImage label={place.name} uri={place.image} style={styles.placeThumb} /><Text style={styles.placeIndex}>0{index + 1}</Text></View>
-          <View style={styles.placeCopy}><Text style={styles.placeCategory}>{(placeCategory[place.id] ?? place.category).toUpperCase()}  ·  {place.area.toUpperCase()}</Text><Text style={styles.placeName}>{place.name}</Text><Text style={styles.placeDescription}>{place.description}</Text></View>
+          <View style={styles.placeCopy}><Text style={styles.placeCategory}>{(placeCategory[place.id] ?? place.category).toUpperCase()}  ·  {place.area.toUpperCase()}</Text><Text style={styles.placeName}>{place.name}</Text>
+          {completedDestinationIds.includes(place.id) ? <Text style={styles.exploredLabel}>✳  EXPLORED</Text> : null}<Text style={styles.placeDescription}>{place.description}</Text></View>
           <Text style={styles.placeArrow}>↗</Text>
         </Pressable>)}</View> : <Text style={styles.noPlaces}>{destination ? `No other catalogued places in ${destination.area} yet.` : 'Select a destination above to see places listed in the same area.'}</Text>}
         <Text style={styles.disclaimer}>OPENSTREETMAP  ·  NO GPS DATA</Text>
@@ -125,6 +127,7 @@ function MapScreen({ destinations, completedDestinationIds, catalogLoading, cata
 }
 
 const styles = StyleSheet.create({
+  exploredLabel: { color: palette.olive, fontSize: 7, fontWeight: '700', letterSpacing: 0.5, marginTop: 4 },
   cityProgress: { backgroundColor: palette.sheet, borderColor: palette.rule, borderWidth: 1, marginHorizontal: spacing.screen, marginBottom: 12, padding: 12 },
   cityProgressTop: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   cityProgressLabel: { color: palette.cinnamon, fontSize: 7, fontWeight: '700', letterSpacing: 1 },
