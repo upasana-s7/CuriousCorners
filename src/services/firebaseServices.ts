@@ -40,6 +40,14 @@ export const authAvailable = firebase !== null;
 
 export type CatalogData = { destinations: Destination[]; quests: Quest[] };
 
+export type JournalEntry = {
+  id: string;
+  title: string;
+  reflection: string;
+  destinationId: string | null;
+  createdAt: Date | null;
+};
+
 function catalogItems<T extends { id: string }>(snapshot: { docs: Array<{ id: string; data(): Record<string, unknown> }> }): T[] {
   return snapshot.docs.map(document => ({ ...document.data(), id: document.id } as T)).filter(item => !!item.id);
 }
@@ -84,14 +92,14 @@ export function listenToCatalog(onData: (data: CatalogData) => void, onError: (e
   };
   const unsubscribers = [
     firestoreModule.onSnapshot(firestoreModule.collection(activeDb, 'destinations'), snapshot => {
-      destinationItems = catalogItems<Destination>(snapshot).filter(isDestination);
-      if (!destinationItems.length) destinationItems = bundledDestinations;
+      const remoteItems = catalogItems<Destination>(snapshot).filter(isDestination);
+      destinationItems = [...new Map([...bundledDestinations, ...remoteItems].map(item => [item.id, item])).values()];
       destinationsReady = true;
       emit();
     }, onError),
     firestoreModule.onSnapshot(firestoreModule.collection(activeDb, 'quests'), snapshot => {
-      questItems = catalogItems<Quest>(snapshot).filter(isQuest);
-      if (!questItems.length) questItems = sampleQuests;
+      const remoteItems = catalogItems<Quest>(snapshot).filter(isQuest);
+      questItems = [...new Map([...sampleQuests, ...remoteItems].map(item => [item.id, item])).values()];
       questsReady = true;
       emit();
     }, onError),
@@ -501,3 +509,39 @@ export async function mergeGuestAppState(uid: string, guestState: AppState) {
   });
 }
 
+
+
+/** User-owned reflection entries. These are available to signed-in and anonymous Firebase users. */
+export function listenToJournalEntries(uid: string, onData: (entries: JournalEntry[]) => void, onError: (error: Error) => void) {
+  const { db: activeDb, firestoreModule } = requireFirebase();
+  const entriesRef = firestoreModule.collection(activeDb, 'users', uid, 'journalEntries');
+  return firestoreModule.onSnapshot(entriesRef, snapshot => {
+    const entries = snapshot.docs.map(document => {
+      const data = document.data();
+      return {
+        id: document.id,
+        title: typeof data.title === 'string' ? data.title : 'Untitled note',
+        reflection: typeof data.reflection === 'string' ? data.reflection : '',
+        destinationId: typeof data.destinationId === 'string' ? data.destinationId : null,
+        createdAt: asDate(data.createdAt),
+      };
+    }).sort((left, right) => (right.createdAt?.getTime() ?? 0) - (left.createdAt?.getTime() ?? 0));
+    onData(entries);
+  }, onError);
+}
+
+export async function createJournalEntry(uid: string, title: string, reflection: string, destinationId: string | null = null) {
+  const cleanTitle = title.trim();
+  const cleanReflection = reflection.trim();
+  if (cleanTitle.length < 2 || cleanTitle.length > 80 || cleanReflection.length < 2 || cleanReflection.length > 1200) {
+    throw new Error('Add a short title and a reflection between 2 and 1,200 characters.');
+  }
+  const { db: activeDb, firestoreModule } = requireFirebase();
+  const entriesRef = firestoreModule.collection(activeDb, 'users', uid, 'journalEntries');
+  await firestoreModule.addDoc(entriesRef, {
+    title: cleanTitle,
+    reflection: cleanReflection,
+    destinationId,
+    createdAt: firestoreModule.serverTimestamp(),
+  });
+}
