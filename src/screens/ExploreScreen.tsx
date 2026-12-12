@@ -155,6 +155,7 @@ function DestinationDetail({ destination, quest, saved, onBack, onExploreMap, on
   return <View style={styles.destinationDetail}>
     <Pressable accessibilityRole="button" accessibilityLabel="Back to previous screen" onPress={onBack} style={styles.backButton}><Text style={styles.backText}>←  BACK TO YOUR FIELD NOTES</Text></Pressable>
     <View style={styles.detailPhotoFrame}><DestinationImage label={destination.name} uri={destination.image} style={styles.detailImage} /><View style={styles.detailTape} /></View>
+    {destination.imageCredit ? <Text style={styles.detailPhotoCredit}>PHOTO · {destination.imageCredit}</Text> : null}
     <Text style={styles.detailStamp}>{destination.category.toUpperCase()}  ·  BENGALURU</Text>
     <Text style={styles.detailTitle}>{destination.name}</Text>
     <Text style={styles.detailArea}>{destination.area}</Text>
@@ -227,6 +228,7 @@ const styles = StyleSheet.create({
   backText: { color: journal.walnut, fontSize: 8, fontWeight: '700', letterSpacing: 0.8 },
   detailPhotoFrame: { backgroundColor: journal.sheet, marginTop: 16, padding: 7, position: 'relative' },
   detailImage: { height: 235, width: '100%' },
+  detailPhotoCredit: { color: journal.muted, fontSize: 7, marginTop: 5, textAlign: 'right' },
   detailTape: { backgroundColor: 'rgba(190,160,113,0.68)', height: 14, position: 'absolute', right: '43%', top: 1, transform: [{ rotate: '-3deg' }], width: 60 },
   detailStamp: { color: journal.olive, fontSize: 7, fontWeight: '700', letterSpacing: 1, marginTop: 15 },
   detailTitle: { color: journal.ink, fontFamily: 'Georgia', fontSize: 30, lineHeight: 35, marginTop: 7 },
